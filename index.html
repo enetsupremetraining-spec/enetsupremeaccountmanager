@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  
+  <title>E-NET SUPREME ACADEMY FINANCE | Admin Dashboard</title>
+  <meta name="description" content="Official E-NET Supreme Academy real-time finance dashboard and terminal transaction auditing ledger.">
+  <meta name="keywords" content="finance dashboard, E-NET Supreme, financial analytics, transaction ledger, admin portal">
+  <meta name="author" content="E-NET Supreme Academy">
+  <meta name="robots" content="index, nofollow">
+  <meta property="og:title" content="E-NET SUPREME ACADEMY FINANCE">
+  <meta property="og:description" content="Real-time terminal transaction auditing ledger.">
+  <meta property="og:type" content="website">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-main: #f4f6fa;
+      --bg-white: #ffffff;
+      --text-main: #11142d;
+      --text-muted: #808191;
+      --border-color: #eaeef4;
+      
+      --brand-navy: #0c0d3d;
+      --brand-cyan: #00a8e8;
+      --brand-yellow: #ffd214;
+      --brand-red: #ff4d4f;
+      --overlay-bg: rgba(255, 255, 255, 0.85);
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0a0b10;
+      --bg-white: #161824;
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --overlay-bg: rgba(10, 11, 16, 0.85);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+    
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-white);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+    
+    .logo-container { margin-bottom: 40px; display: flex; justify-content: space-between; align-items: center; }
+    .logo-title { font-size: 16px; font-weight: 700; color: var(--text-main); letter-spacing: 0.5px; }
+    .logo-subtitle { font-size: 11px; font-weight: 600; color: var(--brand-cyan); text-transform: uppercase; }
+    
+    .close-sidebar { display: none; background: none; border: none; font-size: 24px; color: var(--text-main); cursor: pointer; }
+
+    .menu-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 1px; }
+
+    .nav-item {
+      padding: 12px 16px; margin-bottom: 8px; border-radius: 10px;
+      color: var(--text-muted); text-decoration: none; font-weight: 500;
+      font-size: 14px; display: flex; align-items: center; transition: all 0.2s ease;
+    }
+
+    .nav-item.active { background-color: rgba(0, 168, 232, 0.1); color: var(--brand-cyan); font-weight: 600; }
+    .nav-item:hover:not(.active) { background-color: var(--border-color); color: var(--text-main); }
+
+    .main-content { flex: 1; padding: 32px; overflow-y: auto; position: relative; }
+
+    .mobile-topbar {
+      display: none; justify-content: space-between; align-items: center;
+      margin-bottom: 24px;
+    }
+    .hamburger { background: none; border: none; font-size: 24px; color: var(--text-main); cursor: pointer; }
+
+    .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+    .header-text h1 { font-size: 26px; font-weight: 700; color: var(--text-main); }
+    .header-text p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+    .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .live-indicator {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(34, 197, 94, 0.1); color: #22c55e;
+      padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    }
+    
+    .pulse-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 1; box-shadow: 0 0 0 0 rgba(34,197,94,0.7); }
+      70% { transform: scale(1); opacity: 0.5; box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+      100% { transform: scale(0.9); opacity: 1; box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+    }
+
+    .toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .search-input, .filter-select {
+      background: var(--bg-white); border: 1px solid var(--border-color);
+      padding: 12px 16px; border-radius: 10px; font-size: 14px; color: var(--text-main); outline: none;
+    }
+    .search-input { flex: 1; min-width: 250px; }
+    .filter-select { background-color: var(--bg-white); color: var(--text-main); }
+    
+    .btn {
+      padding: 12px 24px; border-radius: 10px; font-size: 14px; font-weight: 600; border: none;
+      cursor: pointer; display: inline-flex; justify-content: center; align-items: center; gap: 8px; transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-navy { background-color: var(--brand-navy); color: white; }
+    .btn-outline { background-color: var(--bg-white); border: 1px solid var(--border-color); color: var(--text-main); }
+    .btn-icon { padding: 12px; font-size: 16px; border-radius: 10px; }
+
+    .dashboard-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 32px; }
+    .card {
+      border-radius: 16px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+      height: 130px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); transition: background-color 0.3s;
+    }
+    .card-navy { background-color: var(--brand-navy); color: white; }
+    .card-cyan { background-color: var(--brand-cyan); color: white; }
+    .card-yellow { background-color: var(--brand-yellow); color: var(--brand-navy); }
+    .card-white { background-color: var(--bg-white); color: var(--text-main); border-top: 4px solid var(--brand-red); }
+
+    .card-title { font-size: 13px; font-weight: 600; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card-white .card-title { color: var(--text-muted); }
+    .card-value { font-size: clamp(24px, 4vw, 32px); font-weight: 700; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .charts-container { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 32px; }
+    .chart-box { background-color: var(--bg-white); padding: 24px; border-radius: 16px; border: 1px solid var(--border-color); width: 100%; }
+    .chart-box h3 { font-size: 16px; margin-bottom: 20px; color: var(--text-main); }
+
+    .table-container { background-color: var(--bg-white); padding: 24px; border-radius: 16px; border: 1px solid var(--border-color); }
+    .table-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; color: var(--text-main); }
+    
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    th, td { padding: 16px; text-align: left; border-bottom: 1px solid var(--border-color); }
+    th { color: var(--text-muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+    td { font-size: 14px; color: var(--text-main); }
+    
+    .td-amount { font-weight: 600; color: #22c55e; }
+    .badge-method { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+    .badge-transfer { background: rgba(26, 115, 232, 0.1); color: #3b82f6; }
+    .badge-cash { background: rgba(19, 115, 51, 0.1); color: #22c55e; }
+    .badge-pos { background: rgba(176, 96, 0, 0.1); color: #f59e0b; }
+    .badge-generic { background: rgba(128, 128, 128, 0.1); color: var(--text-main); }
+
+    .loading-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--overlay-bg); display: flex;
+      justify-content: center; align-items: center; z-index: 1000;
+      font-weight: 600; font-size: 18px; color: var(--text-main); backdrop-filter: blur(5px);
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-cards { grid-template-columns: repeat(2, 1fr); }
+      .charts-container { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; left: -100%; top: 0; height: 100%; box-shadow: 4px 0 15px rgba(0,0,0,0.1); }
+      .sidebar.open { left: 0; }
+      .close-sidebar { display: block; }
+      .main-content { padding: 20px; }
+      .mobile-topbar { display: flex; }
+      .header { flex-direction: column; align-items: flex-start; }
+      .header-text h1 { font-size: 22px; }
+      .dashboard-cards { grid-template-columns: 1fr; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .search-input, .filter-select, .btn { width: 100%; }
+      .chart-box { padding: 16px; }
+      .table-container { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loading-overlay" id="loading">Updating Data Stream...</div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="logo-container">
+      <div>
+        <div class="logo-title">ENET SUPREME</div>
+        <div class="logo-subtitle">Admin Dashboard</div>
+      </div>
+      <button class="close-sidebar" onclick="toggleSidebar()">×</button>
+    </div>
+    
+    <div class="menu-label">Main Menu</div>
+    <a href="#" class="nav-item active">Finance Dashboard</a>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    
+    <!-- Mobile Topbar -->
+    <div class="mobile-topbar">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="logo-title" style="font-size: 14px;">ENET SUPREME</div>
+      <button class="btn btn-outline btn-icon" onclick="toggleTheme()" id="themeIconMobile">🌙</button>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-text">
+        <h1>Finance Dashboard</h1>
+        <p>Real-time terminal transaction auditing ledger.</p>
+      </div>
+      <div class="header-controls">
+        <div class="live-indicator"><div class="pulse-dot"></div>LIVE</div>
+        <button class="btn btn-outline" onclick="fetchData()">Sync Sheets</button>
+        <button class="btn btn-outline btn-icon" onclick="toggleTheme()" id="themeIconDesktop" style="display: none;">🌙</button>
+      </div>
+    </header>
+
+    <!-- Cards -->
+    <div class="dashboard-cards">
+      <div class="card card-navy">
+        <span class="card-title">Total Revenue</span>
+        <span class="card-value" id="totalRevenue">₦0</span>
+      </div>
+      <div class="card card-cyan">
+        <span class="card-title">Total Logs</span>
+        <span class="card-value" id="totalTx">0</span>
+      </div>
+      <div class="card card-yellow">
+        <span class="card-title">Top Channel</span>
+        <span class="card-value" id="topMethod">-</span>
+      </div>
+      <div class="card card-white">
+        <span class="card-title">Courses Paid For</span>
+        <span class="card-value" id="totalCourses" style="color: var(--text-main);">0</span>
+      </div>
+    </div>
+
+    <!-- Filters & Actions -->
+    <div class="toolbar">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search descriptions, users, IDs..." oninput="filterData()">
+      <select id="methodFilter" class="filter-select" onchange="filterData()">
+        <option value="">All Payment Methods</option>
+        <option value="transfer">Transfer</option>
+        <option value="cash">Cash</option>
+        <option value="pos">POS</option>
+        <option value="card">Card</option>
+        <option value="bank">Bank</option>
+      </select>
+      <button class="btn btn-navy" onclick="exportToCSV()">Export CSV</button>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-container">
+      <div class="chart-box">
+        <h3>Revenue Processing Velocity</h3>
+        <div style="position: relative; height: 300px; width: 100%;">
+          <canvas id="lineChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-box">
+        <h3>Asset Allocation Breakdown</h3>
+        <div style="position: relative; height: 300px; width: 100%;">
+          <canvas id="doughnutChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Datatable -->
+    <div class="table-container">
+      <div class="table-header-flex">
+        <h3>Terminal Financial Log</h3>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Date</th>
+              <th>Telegram User</th>
+              <th>User ID</th>
+              <th>Chat ID</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzquXFsqgD65h_NfKQBM7a_r-3f0vc0JPtvS7mFEzWsSGiUIn5RygkINVYS4Jq49eQq/exec"; 
+
+    let globalRawData = [];
+    let lineChartInstance = null;
+    let doughnutChartInstance = null;
+
+    if (window.innerWidth > 768) {
+      document.getElementById('themeIconDesktop').style.display = 'inline-flex';
+      document.getElementById('themeIconMobile').style.display = 'none';
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      updateThemeIcons(savedTheme);
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      updateThemeIcons(newTheme);
+
+      if(globalRawData.length > 0) {
+        renderCharts(window.currentDatesRevenue, window.currentMethodsCount);
+      }
+    }
+
+    function updateThemeIcons(theme) {
+      const icon = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('themeIconDesktop').innerText = icon;
+      document.getElementById('themeIconMobile').innerText = icon;
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    initTheme();
+
+    async function fetchData() {
+      document.getElementById('loading').style.display = 'flex';
+      try {
+        const response = await fetch(API_URL);
+        globalRawData = await response.json();
+        renderDashboard(globalRawData);
+      } catch (error) {
+        console.error("Error processing framework:", error);
+      } finally {
+        document.getElementById('loading').style.display = 'none';
+      }
+    }
+
+    function renderDashboard(data) {
+      let totalRevenue = 0;
+      let methodsCount = {};
+      let datesRevenue = {};
+      let coursesSold = 0;
+
+      data.forEach(row => {
+        const amount = parseFloat(row.Amount) || 0;
+        totalRevenue += amount;
+        
+        const method = (row['Payment Method'] || '').toLowerCase().trim();
+        if(method) methodsCount[method] = (methodsCount[method] || 0) + 1;
+
+        const dateStr = row.Date; 
+        datesRevenue[dateStr] = (datesRevenue[dateStr] || 0) + amount;
+        
+        // Scan description for course indicator
+        if (row.Description && row.Description.toLowerCase().includes('course')) {
+            coursesSold++;
+        }
+      });
+
+      document.getElementById('totalRevenue').innerText = '₦' + totalRevenue.toLocaleString();
+      document.getElementById('totalTx').innerText = data.length;
+      document.getElementById('totalCourses').innerText = coursesSold;
+      
+      const topMethod = Object.keys(methodsCount).length ? Object.keys(methodsCount).reduce((a, b) => methodsCount[a] > methodsCount[b] ? a : b) : '-';
+      document.getElementById('topMethod').innerText = topMethod.toUpperCase();
+
+      window.currentDatesRevenue = datesRevenue;
+      window.currentMethodsCount = methodsCount;
+
+      renderCharts(datesRevenue, methodsCount);
+      populateTable(data);
+    }
+
+    function populateTable(data) {
+      const tableBody = document.getElementById('tableBody');
+      tableBody.innerHTML = '';
+      
+      const visibleRows = [...data].reverse();
+
+      visibleRows.forEach(row => {
+        const tr = document.createElement('tr');
+        
+        const method = (row['Payment Method'] || '').toLowerCase();
+        let badgeClass = 'badge-generic';
+        if(method === 'transfer') badgeClass = 'badge-transfer';
+        if(method === 'cash') badgeClass = 'badge-cash';
+        if(method === 'pos') badgeClass = 'badge-pos';
+
+        let formattedTime = row.Timestamp;
+        if(row.Timestamp && !isNaN(Date.parse(row.Timestamp))) {
+          formattedTime = new Date(row.Timestamp).toLocaleString();
+        }
+
+        tr.innerHTML = `
+          <td style="color: var(--text-muted); font-size: 13px;">${formattedTime}</td>
+          <td style="font-weight: 500;">${row.Description || ''}</td>
+          <td class="td-amount">₦${(parseFloat(row.Amount) || 0).toLocaleString()}</td>
+          <td><span class="badge-method ${badgeClass}">${row['Payment Method'] || ''}</span></td>
+          <td>${row.Date || ''}</td>
+          <td style="font-weight: 600; color: var(--brand-cyan);">@${row['Telegram Username'] || 'Unknown'}</td>
+          <td style="font-family: monospace; font-size: 13px; color: var(--text-muted);">${row['Telegram User ID'] || ''}</td>
+          <td style="font-family: monospace; font-size: 13px; color: var(--text-muted);">${row['Chat ID'] || ''}</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function filterData() {
+      const searchVal = document.getElementById('searchInput').value.toLowerCase();
+      const methodVal = document.getElementById('methodFilter').value.toLowerCase();
+
+      const filtered = globalRawData.filter(row => {
+        const matchesSearch = 
+          (row.Description || '').toLowerCase().includes(searchVal) ||
+          (row['Telegram Username'] || '').toLowerCase().includes(searchVal) ||
+          String(row['Telegram User ID'] || '').includes(searchVal) ||
+          String(row['Chat ID'] || '').includes(searchVal);
+          
+        const matchesMethod = methodVal === "" || (row['Payment Method'] || '').toLowerCase() === methodVal;
+        
+        return matchesSearch && matchesMethod;
+      });
+
+      populateTable(filtered);
+    }
+
+    function renderCharts(datesRevenue, methodsCount) {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const textColor = isDark ? '#94a3b8' : '#808191';
+      const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+
+      const lineCtx = document.getElementById('lineChart').getContext('2d');
+      if(lineChartInstance) lineChartInstance.destroy();
+      lineChartInstance = new Chart(lineCtx, {
+        type: 'line',
+        data: {
+          labels: Object.keys(datesRevenue),
+          datasets: [{
+            label: 'Revenue Fluidity',
+            data: Object.values(datesRevenue),
+            borderColor: isDark ? '#00a8e8' : '#0c0d3d',
+            backgroundColor: isDark ? 'rgba(0, 168, 232, 0.1)' : 'rgba(12, 13, 61, 0.05)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      const doughnutCtx = document.getElementById('doughnutChart').getContext('2d');
+      if(doughnutChartInstance) doughnutChartInstance.destroy();
+      doughnutChartInstance = new Chart(doughnutCtx, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(methodsCount).map(m => m.toUpperCase()),
+          datasets: [{
+            data: Object.values(methodsCount),
+            backgroundColor: isDark 
+              ? ['#00a8e8', '#22c55e', '#ffd214', '#ff4d4f', '#64748b']
+              : ['#0c0d3d', '#00a8e8', '#ffd214', '#ff4d4f', '#a0aec0'],
+            borderWidth: 0
+          }]
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          cutout: '75%',
+          plugins: {
+            legend: { labels: { color: textColor } }
+          }
+        }
+      });
+    }
+
+    function exportToCSV() {
+      if (globalRawData.length === 0) return alert("No active data to parse.");
+      
+      const headers = ["Timestamp", "Description", "Amount", "Payment Method", "Date", "Telegram Username", "Telegram User ID", "Chat ID"];
+      const csvRows = [headers.join(",")];
+
+      globalRawData.forEach(row => {
+        const values = headers.map(header => {
+          const escaped = ('' + (row[header] || '')).replace(/"/g, '""');
+          return `"${escaped}"`;
+        });
+        csvRows.push(values.join(","));
+      });
+
+      const csvContent = "data:text/csv;charset=utf-8," + csvRows.join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `ENET_SUPREME_FINANCE_EXPORT_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    fetchData();
+  </script>
+</body>
+</html>
